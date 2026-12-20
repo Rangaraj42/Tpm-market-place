@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#172554">
+<title>TPM MARKET PLACE</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#172554;--blue:#2563eb;--bg:#f4f6fb;--ink:#172033;--muted:#64748b;--white:#fff;--line:#e5e7eb;--green:#15803d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Noto Sans Tamil",sans-serif}
+header{background:var(--navy);color:white;padding:14px 16px;position:sticky;top:0;z-index:5;box-shadow:0 2px 10px #0002}
+.top{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.brand{font-size:21px;font-weight:800;letter-spacing:.3px}.tag{font-size:12px;color:#dbeafe;margin-top:3px}
+button,.btn{border:0;border-radius:9px;padding:10px 13px;font-weight:700;cursor:pointer;background:var(--blue);color:white}
+button.secondary,.btn.secondary{background:#e8eefc;color:var(--navy)}button.dark{background:#334155}
+main{max-width:1100px;margin:auto;padding:16px}
+.hero{background:linear-gradient(120deg,#172554,#2563eb);color:white;padding:25px 20px;border-radius:16px;margin:12px 0 18px}
+.hero h1{margin:0 0 8px;font-size:25px}.hero p{margin:0;color:#e0e7ff}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}
+input,textarea,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:9px;font:inherit;background:white}
+.search{flex:1;min-width:180px}.chips{display:flex;gap:8px;overflow:auto;padding:4px 0 12px}
+.chip{white-space:nowrap;background:white;color:#334155;border:1px solid var(--line);padding:8px 12px;border-radius:20px}
+.chip.active{background:var(--navy);color:white}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:13px}
+.product{background:white;border:1px solid var(--line);border-radius:13px;overflow:hidden;box-shadow:0 2px 7px #0f172a0a}
+.product img{width:100%;height:175px;object-fit:cover;background:#e2e8f0}
+.pbody{padding:11px}.pname{font-weight:700;min-height:38px}.price{font-size:18px;font-weight:800;color:var(--navy);margin:7px 0}
+.stock{font-size:12px;color:var(--muted);margin-bottom:9px}.actions{display:flex;gap:6px;flex-wrap:wrap}.actions button{flex:1;padding:8px 7px;font-size:12px}
+.panel{background:white;border:1px solid var(--line);border-radius:13px;padding:15px;margin:14px 0}
+.hidden{display:none!important}.muted{color:var(--muted);font-size:13px}.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:130px}
+label{display:block;font-size:13px;font-weight:700;margin:10px 0 5px}
+.modal{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;padding:14px;z-index:10}
+.modalbox{background:white;border-radius:15px;padding:18px;width:min(520px,100%);max-height:90vh;overflow:auto}
+.modalbox h2{margin-top:0}.close{float:right;background:#e2e8f0;color:#172554}
+.cartline{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:9px 0}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:13px}
+.notice{padding:11px;border-radius:9px;background:#eff6ff;color:#1e40af;margin:10px 0;font-size:13px}
+@media(min-width:700px){.product img{height:220px}.hero h1{font-size:31px}}
+</style>
+</head>
+<body>
+<header><div class="top">
+ <div><div class="brand">🛍️ TPM MARKET PLACE</div><div class="tag">Shop Smart • Shop Easy</div></div>
+ <div class="row" style="flex:0;min-width:0">
+  <button class="secondary" onclick="showCart()">🛒 கூடை <span id="cartCount">0</span></button>
+  <button class="secondary" onclick="openAdmin()">🔒 Admin</button>
+ </div>
+</div></header>
+<main>
+ <section class="hero"><h1>TPM Store-க்கு வரவேற்கிறோம்!</h1><p>சிறந்த Fashion Products சிறந்த விலையில்</p></section>
+ <div class="toolbar">
+  <input id="search" class="search" placeholder="தயாரிப்புகளைத் தேடுங்கள்..." oninput="renderProducts()">
+  <select id="sort" style="max-width:160px" onchange="renderProducts()"><option value="new">புதியவை முதலில்</option><option value="low">விலை: குறைவு முதல்</option><option value="high">விலை: அதிகம் முதல்</option></select>
+ </div>
+ <div id="categories" class="chips"></div>
+ <div id="status" class="notice">தயாரிப்புகள் ஏற்றப்படுகின்றன...</div>
+ <div id="products" class="grid"></div>
+ <section id="adminPanel" class="panel hidden">
+  <div class="row" style="align-items:center"><h2 style="margin:0;flex:1">TPM Admin Panel</h2><button class="dark" onclick="adminLogout()">Logout</button></div>
+  <p class="muted">உள்நுழைந்த நிர்வாகிக்கு மட்டும் தயாரிப்பு சேர்க்கும் வசதி.</p>
+  <h3>புதிய தயாரிப்பு சேர்க்க</h3>
+  <form id="productForm">
+   <label>தயாரிப்பு பெயர் *</label><input id="pName" required>
+   <div class="row"><div><label>விலை (₹) *</label><input id="pPrice" type="number" min="1" step="0.01" required></div><div><label>Stock</label><input id="pStock" type="number" min="0" value="10"></div></div>
+   <label>விளக்கம்</label><textarea id="pDesc" rows="2"></textarea>
+   <label>Image URL</label><input id="pImage" type="url" placeholder="https://...">
+   <p class="muted">படத்தை முதலில் Supabase Storage-ல் பதிவேற்றி அதன் Public URL-ஐ இங்கே ஒட்டலாம்.</p>
+   <button type="submit">➕ தயாரிப்பைச் சேர்</button>
+  </form>
+  <div id="adminMsg" class="notice hidden"></div>
+ </section>
+</main>
+<footer>TPM MARKET PLACE • Online Fashion Shopping</footer>
+
+<div id="modal" class="modal hidden" onclick="if(event.target===this)closeModal()">
+ <div class="modalbox"><button class="close" onclick="closeModal()">✕</button><div id="modalContent"></div></div>
+</div>
+
+<script>
+/* உங்கள் Supabase Project URL ஏற்கெனவே உள்ள Project-ஐச் சுட்டுகிறது.
+   கீழே உள்ள இடத்தில் Supabase Publishable (அல்லது பழைய anon public) Key-ஐ மட்டும் இடவும்.
+   Secret / service_role key-ஐ ஒருபோதும் இங்கே இட வேண்டாம். */
+const SUPABASE_URL = "https://ehgmhozsghcropidypie.supabase.co";
+const SUPABASE_ANON_KEY = "PASTE_YOUR_SUPABASE_PUBLISHABLE_OR_ANON_KEY_HERE";
+const STORE_WHATSAPP = "916382357596";
+
+let db=null, products=[], cart=[], activeCategory="அனைத்தும்", currentUser=null;
+const $=id=>document.getElementById(id);
+function setStatus(msg,isError=false){$("status").textContent=msg;$("status").style.background=isError?"#fef2f2":"#eff6ff";$("status").style.color=isError?"#991b1b":"#1e40af";}
+function money(n){return "₹"+Number(n||0).toLocaleString("en-IN");}
+function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function init(){
+ if(!window.supabase){setStatus("Supabase library ஏற்றப்படவில்லை. Internet இணைப்பைச் சரிபார்க்கவும்.",true);return;}
+ if(SUPABASE_ANON_KEY.includes("PASTE_")){setStatus("முதலில் HTML code-ல் Supabase Publishable / anon public Key சேர்க்கவும்.",true);return;}
+ db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+ db.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;});
+ loadProducts();
+}
+async function loadProducts(){
+ setStatus("தயாரிப்புகள் ஏற்றப்படுகின்றன...");
+ const {data,error}=await db.from("products").select("id,name,description,price,image_url,stock,created_at").order("created_at",{ascending:false});
+ if(error){setStatus("Products ஏற்ற முடியவில்லை: "+error.message,true);return;}
+ products=data||[];buildCategories();renderProducts();setStatus(products.length?products.length+" தயாரிப்புகள் கிடைத்தன.":"இன்னும் தயாரிப்புகள் சேர்க்கப்படவில்லை.");
+}
+function buildCategories(){
+ const names=["அனைத்தும்",...new Set(products.map(p=>p.category).filter(Boolean))];
+ $("categories").innerHTML=names.map(n=>`<button class="chip ${activeCategory===n?"active":""}" onclick="chooseCategory('${safe(n)}')">${safe(n)}</button>`).join("");
+}
+function chooseCategory(c){activeCategory=c;buildCategories();renderProducts();}
+function renderProducts(){
+ let list=[...products],q=$("search").value.trim().toLowerCase(),sort=$("sort").value;
+ if(q)list=list.filter(p=>(p.name||"").toLowerCase().includes(q)||(p.description||"").toLowerCase().includes(q));
+ if(activeCategory!=="அனைத்தும்")list=list.filter(p=>p.category===activeCategory);
+ if(sort==="low")list.sort((a,b)=>a.price-b.price);if(sort==="high")list.sort((a,b)=>b.price-a.price);
+ $("products").innerHTML=list.map(p=>`<article class="product">
+  <img src="${safe(p.image_url||"https://placehold.co/600x600?text=TPM+Store")}" alt="${safe(p.name)}" onerror="this.src='https://placehold.co/600x600?text=TPM+Product'">
+  <div class="pbody"><div class="pname">${safe(p.name)}</div><div class="price">${money(p.price)}</div>
+  <div class="stock">${Number(p.stock)>0?"கையிருப்பு: "+Number(p.stock):"கையிருப்பு விவரம் இல்லை"}</div>
+  <div class="actions"><button onclick="addCart('${safe(p.id)}')">கூடையில் சேர்</button><button class="secondary" onclick="shareProduct('${safe(p.id)}')">பகிர்</button></div>
+  </div></article>`).join("");
+ if(!list.length)$("products").innerHTML='<div class="panel">தயாரிப்புகள் கிடைக்கவில்லை.</div>';
+}
+function addCart(id){const p=products.find(x=>String(x.id)===String(id));if(!p)return;const item=cart.find(x=>String(x.id)===String(id));if(item)item.qty++;else cart.push({...p,qty:1});updateCart();setStatus(p.name+" கூடையில் சேர்க்கப்பட்டது.");}
+function updateCart(){$("cartCount").textContent=cart.reduce((n,x)=>n+x.qty,0);}
+function shareProduct(id){
+ const p=products.find(x=>String(x.id)===String(id));if(!p)return;
+ const text=`${p.name}\nவிலை: ${money(p.price)}\nTPM MARKET PLACE`;
+ const url=p.image_url||location.href;
+ if(navigator.share){navigator.share({title:p.name,text,url}).catch(()=>{});}
+ else if(navigator.clipboard){navigator.clipboard.writeText(text+"\n"+url).then(()=>alert("Product விவரம் Copy செய்யப்பட்டது."));}
+ else alert(text+"\n"+url);
+}
+function showCart(){
+ let total=cart.reduce((n,x)=>n+Number(x.price)*x.qty,0);
+ $("modalContent").innerHTML=`<h2>🛒 உங்கள் கூடை</h2>${cart.length?cart.map((x,i)=>`<div class="cartline"><div><b>${safe(x.name)}</b><br>${money(x.price)} × ${x.qty}</div><div><b>${money(x.price*x.qty)}</b><br><button class="secondary" onclick="changeQty(${i},-1)">−</button> <button class="secondary" onclick="changeQty(${i},1)">+</button></div></div>`).join(""):`<p>கூடை காலியாக உள்ளது.</p>`}<h3>மொத்தம்: ${money(total)}</h3>${cart.length?'<button onclick="checkoutForm()">Checkout / ஆர்டர்</button>':''}`;
+ openModal();
+}
+function changeQty(i,d){cart[i].qty+=d;if(cart[i].qty<=0)cart.splice(i,1);updateCart();showCart();}
+function checkoutForm(){
+ const total=cart.reduce((n,x)=>n+Number(x.price)*x.qty,0);
+ $("modalContent").innerHTML=`<h2>ஆர்டர் விவரங்கள்</h2><p>மொத்தம்: <b>${money(total)}</b></p>
+ <label>பெயர் *</label><input id="cName" required>
+ <label>மொபைல் எண் *</label><input id="cPhone" inputmode="tel" required>
+ <label>Email (விருப்பம்)</label><input id="cEmail" type="email">
+ <label>முழு Delivery Address *</label><textarea id="cAddress" rows="3" required></textarea>
+ <button onclick="sendOrder()">WhatsApp மூலம் ஆர்டர் அனுப்பு</button>
+ <p class="muted">ஆர்டர் விவரங்கள் WhatsApp-ல் திறக்கும். அனுப்புவதற்கு முன் விவரங்களைச் சரிபார்க்கவும்.</p>`;
+}
+function sendOrder(){
+ const name=$("cName").value.trim(),phone=$("cPhone").value.trim(),email=$("cEmail").value.trim(),address=$("cAddress").value.trim();
+ if(!name||!phone||!address){alert("பெயர், மொபைல் எண், முகவரி நிரப்பவும்.");return;}
+ const lines=cart.map(x=>`${x.name} × ${x.qty} = ${money(x.price*x.qty)}`).join("\n");
+ const total=cart.reduce((n,x)=>n+Number(x.price)*x.qty,0);
+ const msg=`TPM MARKET PLACE ORDER\nபெயர்: ${name}\nPhone: ${phone}\nEmail: ${email}\nமுகவரி: ${address}\n\n${lines}\nமொத்தம்: ${money(total)}`;
+ window.open("https://wa.me/"+STORE_WHATSAPP+"?text="+encodeURIComponent(msg),"_blank");
+ cart=[];updateCart();closeModal();
+}
+function openModal(){$("modal").classList.remove("hidden")}function closeModal(){$("modal").classList.add("hidden")}
+async function openAdmin(){
+ if(!db){alert("Supabase Key அமைக்கப்படவில்லை.");return;}
+ const {data:{session}}=await db.auth.getSession();
+ if(session?.user){await verifyAdmin(session.user);return;}
+ $("modalContent").innerHTML=`<h2>🔒 TPM Admin Login</h2><label>Admin Email</label><input id="aEmail" type="email"><label>Password</label><input id="aPass" type="password"><button onclick="adminLogin()">Login</button>`;
+ openModal();
+}
+async function adminLogin(){
+ const email=$("aEmail").value.trim(),password=$("aPass").value;
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error){alert("Login பிழை: "+error.message);return;}
+ await verifyAdmin(data.user);
+}
+async function verifyAdmin(user){
+ const {data,error}=await db.from("admin_users").select("user_id").eq("user_id",user.id).maybeSingle();
+ if(error||!data){await db.auth.signOut();alert("இந்த account-க்கு Admin அனுமதி இல்லை. admin_users அட்டவணையைச் சரிபார்க்கவும்.");return;}
+ closeModal();$("adminPanel").classList.remove("hidden");$("adminPanel").scrollIntoView({behavior:"smooth"});
+}
+async function adminLogout(){await db.auth.signOut();$("adminPanel").classList.add("hidden");alert("Admin logout வெற்றிகரமாக முடிந்தது.");}
+$("productForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!currentUser){const {data:{session}}=await db.auth.getSession();currentUser=session?.user||null;}
+ if(!currentUser){alert("முதலில் Admin Login செய்யவும்.");return;}
+ const item={name:$("pName").value.trim(),price:Number($("pPrice").value),stock:Number($("pStock").value||0),description:$("pDesc").value.trim(),image_url:$("pImage").value.trim()||null};
+ const {error}=await db.from("products").insert(item);
+ $("adminMsg").classList.remove("hidden");
+ if(error){$("adminMsg").textContent="சேமிக்க முடியவில்லை: "+error.message;return;}
+ $("adminMsg").textContent="தயாரிப்பு வெற்றிகரமாகச் சேர்க்கப்பட்டது.";
+ e.target.reset();$("pStock").value=10;await loadProducts();
+});
+init();
+</script>
+</body>
+</html>
