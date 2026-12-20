@@ -1,1 +1,1490 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TPM Store - Online Shopping</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+ margin:0;
+ font-family:'Segoe UI',Arial,sans-serif;
+ background:#f1f5f9;
+ color:#0f172a;
+}
+button{
+ border:0;
+ border-radius:8px;
+ font-weight:bold;
+ cursor:pointer;
+ font-family:inherit;
+ transition:opacity 0.15s, transform 0.1s;
+}
+button:active{transform:scale(0.98)}
+button:disabled{
+ background:#94a3b8 !important;
+ cursor:not-allowed;
+}
+
+.view{display:none}
+.view.active{display:block}
+
+/* Top Announcement Bar */
+.top-bar{
+ background:#0f172a;
+ color:#e2e8f0;
+ text-align:center;
+ font-size:12px;
+ padding:7px 12px;
+}
+.top-bar a{color:#4ade80;text-decoration:none;font-weight:bold}
+
+/* Header */
+header{
+ background:#172554;
+ color:white;
+ padding:13px 18px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:10px;
+ position:sticky;
+ top:0;
+ z-index:100;
+ box-shadow:0 2px 10px #0002;
+}
+.brand{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:bold;margin:0}
+.nav-links{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.nav-links a{
+ color:#cbd5e1;
+ text-decoration:none;
+ font-size:14px;
+ font-weight:bold;
+}
+.nav-links a:hover{color:white}
+.header-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn-primary{background:#2563eb;color:white;padding:9px 14px}
+.btn-subtle{background:rgba(255,255,255,0.16);color:white;padding:9px 12px;font-size:13px}
+.btn-danger{background:#dc2626;color:white;padding:9px 14px}
+
+/* Hero Banner */
+.hero{
+ background:linear-gradient(135deg,#172554,#2563eb);
+ color:white;
+ padding:42px 18px;
+ text-align:center;
+}
+.hero h1{margin:0 0 10px;font-size:32px}
+.hero p{margin:0 auto 20px;font-size:15px;opacity:0.92;max-width:600px;line-height:1.5}
+.hero-btns{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.hero-btn{
+ display:inline-block;
+ padding:12px 20px;
+ border-radius:8px;
+ text-decoration:none;
+ font-weight:bold;
+ font-size:14px;
+}
+.hero-shop{background:white;color:#172554}
+.hero-wa{background:#25D366;color:white}
+
+/* Features Strip */
+.features{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+ gap:12px;
+ max-width:1080px;
+ margin:-22px auto 10px;
+ padding:0 18px;
+}
+.feature-card{
+ background:white;
+ padding:14px;
+ border-radius:10px;
+ box-shadow:0 4px 12px #0001;
+ text-align:center;
+ font-size:13px;
+}
+.feature-card strong{display:block;font-size:15px;margin-bottom:4px;color:#172554}
+
+/* Containers */
+.container{max-width:1080px;margin:auto;padding:20px 18px}
+.admin-container{max-width:950px;margin:auto;padding:18px}
+.section-title{margin:0 0 14px;font-size:22px;color:#172554}
+
+/* Search & Category Chips */
+.search-wrap{margin-bottom:12px}
+.search-wrap input{
+ width:100%;
+ padding:12px 14px;
+ border:1px solid #cbd5e1;
+ border-radius:10px;
+ font-size:15px;
+ background:white;
+}
+.cat-chips{
+ display:flex;
+ gap:8px;
+ flex-wrap:wrap;
+ margin-bottom:18px;
+}
+.chip{
+ background:white;
+ color:#334155;
+ border:1px solid #cbd5e1;
+ padding:7px 14px;
+ border-radius:20px;
+ font-size:13px;
+ font-weight:bold;
+ cursor:pointer;
+}
+.chip.active{
+ background:#172554;
+ color:white;
+ border-color:#172554;
+}
+
+/* Product Grid */
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fill, minmax(230px, 1fr));
+ gap:16px;
+}
+.product-card{
+ background:white;
+ border-radius:12px;
+ overflow:hidden;
+ box-shadow:0 2px 10px #0001;
+ display:flex;
+ flex-direction:column;
+ transition:transform 0.15s;
+}
+.product-card:hover{transform:translateY(-3px)}
+.product-card img{
+ width:100%;
+ height:205px;
+ object-fit:cover;
+ background:#e2e8f0;
+ cursor:pointer;
+}
+.card-body{
+ padding:14px;
+ display:flex;
+ flex-direction:column;
+ flex:1;
+}
+.cat{font-size:11px;color:#64748b;margin-bottom:4px;text-transform:uppercase;font-weight:bold}
+.card-body h3{margin:0 0 6px;font-size:16px;cursor:pointer}
+.desc{
+ font-size:13px;
+ color:#475569;
+ margin:0 0 12px;
+ flex:1;
+ line-height:1.4;
+ display:-webkit-box;
+ -webkit-line-clamp:2;
+ -webkit-box-orient:vertical;
+ overflow:hidden;
+}
+.price-row{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-bottom:10px;
+}
+.price{font-size:19px;font-weight:bold;color:#172554}
+.stock{font-size:12px;color:#16a34a;font-weight:bold}
+.out-stock{color:#dc2626}
+.add-btn{
+ width:100%;
+ padding:10px;
+ background:#2563eb;
+ color:white;
+}
+
+/* Contact Section */
+.contact-box{
+ background:white;
+ border-radius:12px;
+ padding:22px;
+ box-shadow:0 2px 10px #0001;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:16px;
+ margin-top:28px;
+}
+.contact-actions{display:flex;gap:10px;flex-wrap:wrap}
+.contact-btn{
+ display:inline-block;
+ padding:11px 16px;
+ border-radius:8px;
+ text-decoration:none;
+ color:white;
+ font-weight:bold;
+ font-size:14px;
+}
+
+/* Footer */
+footer{
+ text-align:center;
+ padding:24px 16px 80px;
+ color:#64748b;
+ font-size:13px;
+ border-top:1px solid #e2e8f0;
+ margin-top:34px;
+ background:white;
+}
+footer a{color:#2563eb;text-decoration:none;font-weight:bold}
+
+/* Floating WhatsApp */
+.wa-float{
+ position:fixed;
+ bottom:18px;
+ right:18px;
+ background:#25D366;
+ color:white;
+ text-decoration:none;
+ padding:12px 18px;
+ border-radius:50px;
+ font-weight:bold;
+ font-size:14px;
+ box-shadow:0 4px 14px #0003;
+ z-index:900;
+}
+
+/* Modals */
+.modal{
+ display:none;
+ position:fixed;
+ inset:0;
+ background:#0008;
+ justify-content:center;
+ align-items:center;
+ padding:16px;
+ z-index:1000;
+}
+.modal-box{
+ background:white;
+ width:100%;
+ max-width:480px;
+ max-height:90vh;
+ overflow-y:auto;
+ padding:20px;
+ border-radius:12px;
+}
+.modal-box input, .modal-box textarea{
+ width:100%;
+ padding:10px;
+ margin-top:10px;
+ border:1px solid #cbd5e1;
+ border-radius:7px;
+ font-family:inherit;
+}
+.modal-actions{display:flex;gap:10px;margin-top:14px}
+.modal-actions button{flex:1;padding:11px;color:white}
+
+/* Cart Items */
+.cart-item{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ padding:8px 0;
+ border-bottom:1px solid #e2e8f0;
+ gap:8px;
+}
+.qty-btns{display:flex;align-items:center;gap:6px}
+.qty-btns button{
+ background:#e2e8f0;
+ color:#172554;
+ width:28px;
+ height:28px;
+ border-radius:5px;
+}
+.wa-order-btn{
+ display:none;
+ width:100%;
+ text-align:center;
+ background:#25D366;
+ color:white;
+ text-decoration:none;
+ padding:12px;
+ border-radius:7px;
+ font-weight:bold;
+ margin-top:10px;
+}
+
+/* Track Order */
+.track-card{
+ border:1px solid #e2e8f0;
+ border-radius:8px;
+ padding:12px;
+ margin-top:10px;
+ background:#f8fafc;
+ font-size:14px;
+}
+.badge{
+ display:inline-block;
+ padding:3px 8px;
+ border-radius:5px;
+ font-size:12px;
+ font-weight:bold;
+ background:#dbeafe;
+ color:#1e40af;
+}
+
+/* Login Page */
+.login-wrap{
+ min-height:100vh;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ padding:18px;
+}
+.login-box{
+ background:white;
+ width:100%;
+ max-width:400px;
+ padding:24px;
+ border-radius:12px;
+ box-shadow:0 4px 16px #0001;
+}
+.login-box h2{margin:0 0 6px}
+.login-box input{
+ width:100%;
+ padding:12px;
+ margin-top:12px;
+ border:1px solid #cbd5e1;
+ border-radius:7px;
+}
+.login-box button{
+ width:100%;
+ padding:12px;
+ margin-top:14px;
+}
+
+/* Admin Dashboard */
+.cards{
+ display:grid;
+ grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));
+ gap:12px;
+}
+.card{
+ background:white;
+ padding:20px;
+ border-radius:10px;
+ box-shadow:0 2px 8px #0001;
+}
+.card h3{margin:0 0 10px;font-size:14px;color:#64748b}
+.card p{font-size:24px;font-weight:bold;margin:0}
+.section{
+ background:white;
+ margin-top:18px;
+ padding:18px;
+ border-radius:10px;
+ box-shadow:0 2px 8px #0001;
+}
+.section h3{margin-top:0}
+.section input, .section textarea, .section select{
+ width:100%;
+ padding:11px;
+ margin-top:10px;
+ border:1px solid #cbd5e1;
+ border-radius:7px;
+ font-family:inherit;
+}
+.section textarea{height:85px;resize:vertical}
+.full-btn{margin-top:14px;width:100%;padding:12px}
+
+.item-row{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ padding:12px 0;
+ border-bottom:1px solid #e2e8f0;
+ flex-wrap:wrap;
+}
+.item-row:last-child{border-bottom:none}
+.product-info{display:flex;align-items:center;gap:12px}
+.product-info img{
+ width:56px;
+ height:56px;
+ object-fit:cover;
+ border-radius:8px;
+ background:#e2e8f0;
+}
+.product-info h4{margin:0 0 4px;font-size:15px}
+.product-info p{margin:0;font-size:13px;color:#64748b}
+.actions{display:flex;gap:8px}
+.btn-edit{background:#f59e0b;color:white;padding:8px 12px;font-size:13px}
+.btn-delete{background:#dc2626;color:white;padding:8px 12px;font-size:13px}
+
+.order-card{
+ border:1px solid #e2e8f0;
+ border-radius:8px;
+ padding:14px;
+ margin-top:12px;
+ background:#f8fafc;
+}
+.order-top{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:8px;
+ margin-bottom:8px;
+}
+.order-details{font-size:14px;color:#334155;line-height:1.6}
+.status-select{
+ width:auto !important;
+ margin-top:0 !important;
+ padding:7px 10px !important;
+ font-weight:bold;
+}
+.order-btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.wa-link{
+ display:inline-block;
+ background:#16a34a;
+ color:white;
+ text-decoration:none;
+ padding:7px 11px;
+ border-radius:6px;
+ font-size:12px;
+ font-weight:bold;
+}
+.print-btn{
+ background:#172554;
+ color:white;
+ padding:7px 11px;
+ border-radius:6px;
+ font-size:12px;
+}
+
+@media(max-width:640px){
+ .nav-links{display:none}
+ .hero h1{font-size:24px}
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== 1. STORE VIEW ==================== -->
+<div id="storeView" class="view active">
+ <div class="top-bar">
+  🚚 Fast Delivery Available | 📞 Order & Support: <a href="https://wa.me/916382357596" target="_blank">+91 6382357596</a>
+ </div>
+
+ <header>
+  <h2 class="brand">🛍️ TPM Store</h2>
+  <nav class="nav-links">
+   <a href="#home">Home</a>
+   <a href="#shop">Shop</a>
+   <a href="#contact">Contact</a>
+  </nav>
+  <div class="header-actions">
+   <button class="btn-subtle" onclick="openTrackModal()">📦 Track</button>
+   <button class="btn-subtle" onclick="openAdmin()">🔒 Admin</button>
+   <button class="btn-primary" onclick="openCart()">🛒 Cart (<span id="cartCount">0</span>)</button>
+  </div>
+ </header>
+
+ <section id="home" class="hero">
+  <h1>Welcome to TPM Store</h1>
+  <p>சிறந்த தரம், நம்பகமான விலை & விரைவான டெலிவரி — உங்களுக்குத் தேவையான பொருட்களை எளிதாக ஆன்லைனில் ஆர்டர் செய்யுங்கள்!</p>
+  <div class="hero-btns">
+   <a href="#shop" class="hero-btn hero-shop">🛍️ Shop Now</a>
+   <a href="https://wa.me/916382357596?text=Hello%20TPM%20Store%2C%20I%20want%20to%20place%20an%20order." target="_blank" class="hero-btn hero-wa">💬 Order on WhatsApp</a>
+  </div>
+ </section>
+
+ <div class="features">
+  <div class="feature-card"><strong>✅ Best Quality</strong>தேர்ந்தெடுக்கப்பட்ட தரமான பொருட்கள்</div>
+  <div class="feature-card"><strong>💰 Fair Price</strong>மலிவான மற்றும் நியாயமான விலை</div>
+  <div class="feature-card"><strong>🚚 Quick Dispatch</strong>விரைவான ஆர்டர் செயல்முறை</div>
+  <div class="feature-card"><strong>💬 WhatsApp Support</strong>உடனடி வாடிக்கையாளர் சேவை</div>
+ </div>
+
+ <section id="shop" class="container">
+  <h2 class="section-title">Our Products</h2>
+
+  <div class="search-wrap">
+   <input id="searchBox" placeholder="🔍 Search products by name or description..." oninput="renderProducts()">
+  </div>
+
+  <div id="categoryChips" class="cat-chips"></div>
+
+  <div id="productGrid" class="grid">Loading products...</div>
+
+  <div id="contact" class="contact-box">
+   <div>
+    <h3 style="margin:0 0 6px;">📞 Need Help or Bulk Orders?</h3>
+    <p style="margin:0;color:#475569;font-size:14px;">எந்தவொரு கேள்விக்கும் எங்களை நேரடியாக Call அல்லது WhatsApp மூலம் தொடர்பு கொள்ளலாம்.</p>
+   </div>
+   <div class="contact-actions">
+    <a class="contact-btn" style="background:#2563eb" href="tel:+916382357596">📞 Call: 6382357596</a>
+    <a class="contact-btn" style="background:#25D366" target="_blank" href="https://wa.me/916382357596">💬 WhatsApp Us</a>
+   </div>
+  </div>
+ </section>
+
+ <footer>
+  <p style="margin:0 0 6px;"><strong>TPM Store</strong> | WhatsApp Support: <a href="https://wa.me/916382357596" target="_blank">+91 6382357596</a></p>
+  <p style="margin:0;"><a href="#admin" onclick="openAdmin();return false;">Admin Panel</a></p>
+ </footer>
+
+ <a class="wa-float" target="_blank"
+  href="https://wa.me/916382357596?text=Hello%20TPM%20Store%2C%20I%20would%20like%20to%20enquire%20about%20your%20products.">
+  💬 WhatsApp
+ </a>
+</div>
+
+<!-- ==================== 2. ADMIN LOGIN VIEW ==================== -->
+<div id="loginView" class="view">
+ <div class="login-wrap">
+  <div class="login-box">
+   <h2>🔒 TPM Admin Login</h2>
+   <p style="margin:0 0 8px;color:#64748b;font-size:14px;">உங்கள் Admin Email & Password உள்ளிடவும்</p>
+
+   <input id="loginEmail" type="email" placeholder="Admin Email">
+   <input id="loginPassword" type="password" placeholder="Password" onkeydown="if(event.key==='Enter')loginAdmin()">
+
+   <button id="loginBtn" class="btn-primary" onclick="loginAdmin()">Login</button>
+   <button class="btn-subtle" style="color:#172554;background:#e2e8f0" onclick="backToStore()">← Back to Store</button>
+
+   <p id="loginMsg" style="font-size:14px;margin-top:12px;"></p>
+  </div>
+ </div>
+</div>
+
+<!-- ==================== 3. ADMIN DASHBOARD VIEW ==================== -->
+<div id="dashboardView" class="view">
+ <header>
+  <h2 class="brand">TPM Admin</h2>
+  <div class="header-actions">
+   <button class="btn-subtle" onclick="backToStore()">🛍️ View Store</button>
+   <button class="btn-danger" onclick="logout()">Logout</button>
+  </div>
+ </header>
+
+ <div class="admin-container">
+  <h2>Dashboard</h2>
+  <p id="adminStatus" style="color:#64748b">Admin Login Verified</p>
+
+  <div class="cards">
+   <div class="card">
+    <h3>Total Products</h3>
+    <p id="totalProducts">-</p>
+   </div>
+   <div class="card">
+    <h3>Total Orders</h3>
+    <p id="totalOrders">-</p>
+   </div>
+   <div class="card">
+    <h3>Total Revenue</h3>
+    <p id="totalRevenue" style="color:#16a34a">₹0</p>
+   </div>
+   <div class="card">
+    <h3>Store WhatsApp</h3>
+    <p style="font-size:16px">+91 6382357596</p>
+   </div>
+  </div>
+
+  <!-- Add New Product -->
+  <div class="section">
+   <h3>➕ Add New Product</h3>
+   <input id="pname" placeholder="Product Name">
+   <input id="pprice" type="number" min="1" placeholder="Price">
+   <input id="pcategory" placeholder="Category">
+   <input id="pstock" type="number" min="0" placeholder="Stock Quantity">
+   <textarea id="pdescription" placeholder="Product Description"></textarea>
+   <p style="margin-bottom:4px;font-size:14px;font-weight:bold;">Product Image</p>
+   <input id="pimage" type="file" accept="image/*" style="margin-top:4px;" onchange="previewNewImage(event)">
+   <img id="pimagePreview" alt="Preview" style="display:none;width:110px;height:110px;object-fit:cover;border-radius:8px;margin-top:10px;border:1px solid #cbd5e1;">
+   <button id="saveBtn" class="btn-primary full-btn" onclick="addProduct()">Save Product</button>
+   <p id="productMessage"></p>
+  </div>
+
+  <!-- Manage Products -->
+  <div class="section">
+   <h3>📦 Manage Products</h3>
+   <input id="adminProductSearch" placeholder="Search products in inventory..." oninput="renderAdminProducts()" style="margin-top:0;margin-bottom:10px;">
+   <div id="adminProductList">Loading products...</div>
+  </div>
+
+  <!-- Orders Management -->
+  <div class="section">
+   <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
+    <h3 style="margin:0">🛒 Customer Orders</h3>
+    <select id="orderStatusFilter" onchange="renderAdminOrders()" style="width:auto;margin:0;padding:8px;">
+     <option value="">All Orders</option>
+     <option value="Pending">Pending</option>
+     <option value="Confirmed">Confirmed</option>
+     <option value="Shipped">Shipped</option>
+     <option value="Delivered">Delivered</option>
+     <option value="Cancelled">Cancelled</option>
+    </select>
+   </div>
+   <div id="adminOrderList">Loading orders...</div>
+  </div>
+ </div>
+</div>
+
+<!-- ==================== MODALS ==================== -->
+<!-- Product Quick View Modal -->
+<div id="productModal" class="modal">
+ <div class="modal-box">
+  <img id="pvImage" src="" alt="" style="width:100%;max-height:260px;object-fit:cover;border-radius:8px;background:#e2e8f0;">
+  <div id="pvCat" class="cat" style="margin-top:12px;"></div>
+  <h3 id="pvTitle" style="margin:4px 0 8px;"></h3>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+   <span id="pvPrice" class="price"></span>
+   <span id="pvStock" class="stock"></span>
+  </div>
+  <p id="pvDesc" style="font-size:14px;color:#475569;line-height:1.5;margin:0 0 14px;"></p>
+  <div class="modal-actions">
+   <button style="background:#64748b" onclick="closeProductModal()">Close</button>
+   <button id="pvAddBtn" class="btn-primary">Add to Cart</button>
+  </div>
+ </div>
+</div>
+
+<!-- Track Order Modal -->
+<div id="trackModal" class="modal">
+ <div class="modal-box">
+  <h3 style="margin-top:0">📦 Track Your Order</h3>
+  <p style="font-size:13px;color:#64748b;margin-top:0;">ஆர்டர் செய்யும்போது கொடுத்த Phone Number-ஐ உள்ளிடவும்</p>
+  <input id="trackPhone" type="tel" placeholder="Enter 10-digit Phone Number" onkeydown="if(event.key==='Enter')trackOrders()">
+  <div class="modal-actions">
+   <button style="background:#64748b" onclick="closeTrackModal()">Close</button>
+   <button id="trackBtn" class="btn-primary" onclick="trackOrders()">Check Status</button>
+  </div>
+  <div id="trackResults" style="margin-top:14px;"></div>
+ </div>
+</div>
+
+<!-- Cart & Checkout Modal -->
+<div id="cartModal" class="modal">
+ <div class="modal-box">
+  <h3 style="margin-top:0">🛒 Your Cart</h3>
+  <div id="cartItems"></div>
+  <h4 id="cartTotal" style="margin:12px 0">Total: ₹0</h4>
+
+  <div>
+   <h4 style="margin-bottom:4px">Delivery Details</h4>
+   <input id="cname" placeholder="Your Name">
+   <input id="cphone" type="tel" placeholder="Phone Number">
+   <textarea id="caddress" placeholder="Full Delivery Address" style="height:75px"></textarea>
+  </div>
+
+  <p id="orderMsg" style="font-size:14px"></p>
+
+  <a id="waOrderBtn" class="wa-order-btn" target="_blank" href="#">
+   📲 Send Order on WhatsApp
+  </a>
+
+  <div class="modal-actions">
+   <button style="background:#64748b" onclick="closeCart()">Close</button>
+   <button id="placeOrderBtn" style="background:#16a34a" onclick="placeOrder()">Place Order</button>
+  </div>
+ </div>
+</div>
+
+<!-- Edit Product Modal -->
+<div id="editModal" class="modal">
+ <div class="modal-box">
+  <h3 style="margin-top:0">✏️ Edit Product</h3>
+  <input type="hidden" id="editId">
+  <input id="editName" placeholder="Product Name">
+  <input id="editPrice" type="number" min="1" placeholder="Price">
+  <input id="editCategory" placeholder="Category">
+  <input id="editStock" type="number" min="0" placeholder="Stock Quantity">
+  <textarea id="editDescription" placeholder="Product Description" style="height:80px"></textarea>
+  <div class="modal-actions">
+   <button style="background:#64748b" onclick="closeEditModal()">Cancel</button>
+   <button id="updateBtn" class="btn-primary" onclick="saveEditProduct()">Update</button>
+  </div>
+ </div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://ehgmhozsghcropidypie.supabase.co";
+const SUPABASE_KEY = "sb_publishable_llfLXkc5UI25pdJQg8uBaA_b2a-wd8n";
+const STORE_WHATSAPP = "916382357596";
+
+const PLACEHOLDER_IMG = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+ `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+  <rect width="400" height="300" fill="#e2e8f0"/>
+  <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#64748b" font-family="Arial" font-size="20">No Image</text>
+ </svg>`
+);
+
+let db = null;
+if (window.supabase && typeof window.supabase.createClient === "function") {
+ db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+}
+
+let allProducts = [];
+let adminProducts = [];
+let adminOrders = [];
+let selectedCategory = "";
+let cart = [];
+
+try {
+ cart = JSON.parse(localStorage.getItem("tpm_cart") || "[]");
+ if (!Array.isArray(cart)) cart = [];
+} catch {
+ cart = [];
+}
+
+function escapeHtml(text){
+ const div = document.createElement("div");
+ div.textContent = text ?? "";
+ return div.innerHTML;
+}
+
+function getProductImage(p){
+ return p.image_url || p.image || PLACEHOLDER_IMG;
+}
+
+function saveCart(){
+ try { localStorage.setItem("tpm_cart", JSON.stringify(cart)); } catch {}
+ updateCartCount();
+}
+
+function updateCartCount(){
+ const count = cart.reduce((sum, item) => sum + (Number(item.qty) || 0), 0);
+ const el = document.getElementById("cartCount");
+ if (el) el.textContent = count;
+}
+
+// ==================== VIEW NAVIGATION ====================
+function showView(viewId){
+ document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+ const target = document.getElementById(viewId);
+ if (target) target.classList.add("active");
+ window.scrollTo(0, 0);
+}
+
+function backToStore(){
+ showView("storeView");
+ loadProducts();
+}
+
+async function openAdmin(){
+ if (!db) {
+  alert("Supabase library load ஆகவில்லை. Internet connection சரிபார்க்கவும்.");
+  return;
+ }
+ try {
+  const { data } = await db.auth.getSession();
+  if (data && data.session) {
+   showView("dashboardView");
+   loadDashboard();
+  } else {
+   showView("loginView");
+  }
+ } catch {
+  showView("loginView");
+ }
+}
+
+// ==================== STORE PRODUCTS ====================
+async function loadProducts(){
+ const grid = document.getElementById("productGrid");
+ if (!db) {
+  grid.innerHTML = `<p style="color:#dc2626">Supabase connect ஆகவில்லை. Internet connection சரிபார்த்து page-ஐ refresh செய்யவும்.</p>`;
+  return;
+ }
+
+ grid.innerHTML = "Loading products...";
+ try {
+  const { data, error } = await db
+   .from("products")
+   .select("*")
+   .order("id", { ascending: false });
+
+  if (error) {
+   grid.innerHTML = `<p style="color:#dc2626">Products load error: ${escapeHtml(error.message)}</p>`;
+   return;
+  }
+
+  allProducts = data || [];
+  renderCategoryChips();
+  renderProducts();
+ } catch (err) {
+  grid.innerHTML = `<p style="color:#dc2626">Error loading products: ${escapeHtml(err.message || err)}</p>`;
+ }
+}
+
+function renderCategoryChips(){
+ const wrap = document.getElementById("categoryChips");
+ const cats = [...new Set(allProducts.map(p => (p.category || "").trim()).filter(Boolean))];
+ let html = `<button class="chip ${selectedCategory === "" ? "active" : ""}" onclick="selectCategory('')">All</button>`;
+ cats.forEach(c => {
+  const active = selectedCategory === c ? "active" : "";
+  html += `<button class="chip ${active}" onclick="selectCategory('${escapeHtml(c).replace(/'/g, "\\'")}')">${escapeHtml(c)}</button>`;
+ });
+ wrap.innerHTML = html;
+}
+
+function selectCategory(cat){
+ selectedCategory = cat;
+ renderCategoryChips();
+ renderProducts();
+}
+
+function renderProducts(){
+ const grid = document.getElementById("productGrid");
+ const q = (document.getElementById("searchBox").value || "").trim().toLowerCase();
+
+ const filtered = allProducts.filter(p => {
+  const matchCat = !selectedCategory || (p.category || "").trim() === selectedCategory;
+  const text = `${p.name || ""} ${p.description || ""} ${p.category || ""}`.toLowerCase();
+  const matchSearch = !q || text.includes(q);
+  return matchCat && matchSearch;
+ });
+
+ if (filtered.length === 0) {
+  grid.innerHTML = `<p style="color:#64748b;grid-column:1/-1;text-align:center;padding:24px;">No products found.</p>`;
+  return;
+ }
+
+ grid.innerHTML = filtered.map(p => {
+  const stock = Number(p.stock ?? 0);
+  const inStock = stock > 0;
+  const img = escapeHtml(getProductImage(p));
+  return `
+   <div class="product-card">
+    <img src="${img}" alt="${escapeHtml(p.name)}" onerror="this.src='${PLACEHOLDER_IMG}'" onclick="openProductModal('${p.id}')">
+    <div class="card-body">
+     <div class="cat">${escapeHtml(p.category || "General")}</div>
+     <h3 onclick="openProductModal('${p.id}')">${escapeHtml(p.name)}</h3>
+     <p class="desc">${escapeHtml(p.description || "")}</p>
+     <div class="price-row">
+      <span class="price">₹${Number(p.price || 0)}</span>
+      <span class="stock ${inStock ? "" : "out-stock"}">${inStock ? `In Stock (${stock})` : "Out of Stock"}</span>
+     </div>
+     <button class="add-btn" ${inStock ? "" : "disabled"} onclick="addToCart('${p.id}')">
+      ${inStock ? "🛒 Add to Cart" : "Out of Stock"}
+     </button>
+    </div>
+   </div>
+  `;
+ }).join("");
+}
+
+// ==================== PRODUCT QUICK VIEW ====================
+function openProductModal(id){
+ const p = allProducts.find(item => String(item.id) === String(id));
+ if (!p) return;
+
+ const stock = Number(p.stock ?? 0);
+ const inStock = stock > 0;
+
+ document.getElementById("pvImage").src = getProductImage(p);
+ document.getElementById("pvCat").textContent = p.category || "General";
+ document.getElementById("pvTitle").textContent = p.name || "";
+ document.getElementById("pvPrice").textContent = `₹${Number(p.price || 0)}`;
+ const stockEl = document.getElementById("pvStock");
+ stockEl.textContent = inStock ? `In Stock (${stock})` : "Out of Stock";
+ stockEl.className = `stock ${inStock ? "" : "out-stock"}`;
+ document.getElementById("pvDesc").textContent = p.description || "No description available.";
+
+ const btn = document.getElementById("pvAddBtn");
+ btn.disabled = !inStock;
+ btn.textContent = inStock ? "🛒 Add to Cart" : "Out of Stock";
+ btn.onclick = () => {
+  addToCart(p.id);
+  closeProductModal();
+ };
+
+ document.getElementById("productModal").style.display = "flex";
+}
+
+function closeProductModal(){
+ document.getElementById("productModal").style.display = "none";
+}
+
+// ==================== CART & CHECKOUT ====================
+function addToCart(id){
+ const p = allProducts.find(item => String(item.id) === String(id));
+ if (!p || Number(p.stock ?? 0) <= 0) return;
+
+ const existing = cart.find(item => String(item.id) === String(id));
+ if (existing) {
+  if (existing.qty >= Number(p.stock)) {
+   alert("Maximum available stock reached.");
+   return;
+  }
+  existing.qty += 1;
+ } else {
+  cart.push({
+   id: p.id,
+   name: p.name,
+   price: Number(p.price || 0),
+   qty: 1
+  });
+ }
+
+ saveCart();
+}
+
+function openCart(){
+ document.getElementById("orderMsg").textContent = "";
+ document.getElementById("waOrderBtn").style.display = "none";
+ renderCart();
+ document.getElementById("cartModal").style.display = "flex";
+}
+
+function closeCart(){
+ document.getElementById("cartModal").style.display = "none";
+}
+
+function changeQty(id, delta){
+ const idx = cart.findIndex(item => String(item.id) === String(id));
+ if (idx === -1) return;
+
+ const product = allProducts.find(p => String(p.id) === String(id));
+ const maxStock = product ? Number(product.stock ?? 999) : 999;
+
+ const nextQty = cart[idx].qty + delta;
+ if (nextQty <= 0) {
+  cart.splice(idx, 1);
+ } else if (nextQty > maxStock) {
+  alert("Available stock limit reached.");
+  return;
+ } else {
+  cart[idx].qty = nextQty;
+ }
+
+ saveCart();
+ renderCart();
+}
+
+function renderCart(){
+ const box = document.getElementById("cartItems");
+ const totalEl = document.getElementById("cartTotal");
+
+ if (cart.length === 0) {
+  box.innerHTML = `<p style="color:#64748b">Your cart is empty.</p>`;
+  totalEl.textContent = "Total: ₹0";
+  return;
+ }
+
+ let total = 0;
+ box.innerHTML = cart.map(item => {
+  const sub = Number(item.price) * Number(item.qty);
+  total += sub;
+  return `
+   <div class="cart-item">
+    <div>
+     <strong>${escapeHtml(item.name)}</strong><br>
+     <span style="font-size:13px;color:#64748b">₹${item.price} × ${item.qty} = ₹${sub}</span>
+    </div>
+    <div class="qty-btns">
+     <button onclick="changeQty('${item.id}', -1)">-</button>
+     <span>${item.qty}</span>
+     <button onclick="changeQty('${item.id}', 1)">+</button>
+    </div>
+   </div>
+  `;
+ }).join("");
+
+ totalEl.textContent = `Total: ₹${total}`;
+}
+
+async function placeOrder(){
+ const msgEl = document.getElementById("orderMsg");
+ const btn = document.getElementById("placeOrderBtn");
+ const waBtn = document.getElementById("waOrderBtn");
+
+ if (cart.length === 0) {
+  msgEl.style.color = "#dc2626";
+  msgEl.textContent = "Cart-ல் எந்த பொருளும் இல்லை.";
+  return;
+ }
+
+ const name = document.getElementById("cname").value.trim();
+ const phone = document.getElementById("cphone").value.trim();
+ const address = document.getElementById("caddress").value.trim();
+
+ if (!name || !phone || !address) {
+  msgEl.style.color = "#dc2626";
+  msgEl.textContent = "தயவுசெய்து Name, Phone Number & Address அனைத்தையும் நிரப்பவும்.";
+  return;
+ }
+
+ const total = cart.reduce((sum, i) => sum + Number(i.price) * Number(i.qty), 0);
+ const itemsText = cart.map(i => `• ${i.name} x ${i.qty} = ₹${i.price * i.qty}`).join("\n");
+ const waText = `🛍️ *New Order - TPM Store*\n\n*Name:* ${name}\n*Phone:* ${phone}\n*Address:* ${address}\n\n*Items:*\n${itemsText}\n\n*Total:* ₹${total}`;
+ waBtn.href = `https://wa.me/${STORE_WHATSAPP}?text=${encodeURIComponent(waText)}`;
+
+ btn.disabled = true;
+ btn.textContent = "Placing Order...";
+ msgEl.textContent = "";
+
+ try {
+  if (db) {
+   const { error } = await db.from("orders").insert([{
+    customer_name: name,
+    phone: phone,
+    delivery_address: address,
+    items: cart,
+    total: total,
+    status: "Pending"
+   }]);
+
+   if (error) {
+    msgEl.style.color = "#d97706";
+    msgEl.textContent = `Database save error (${error.message}). கீழே உள்ள WhatsApp button மூலம் ஆர்டரை அனுப்பலாம்.`;
+    waBtn.style.display = "block";
+    btn.disabled = false;
+    btn.textContent = "Place Order";
+    return;
+   }
+  }
+
+  msgEl.style.color = "#16a34a";
+  msgEl.textContent = "✅ Order placed successfully! WhatsApp-லும் உங்கள் ஆர்டர் விவரத்தை அனுப்பலாம்.";
+  waBtn.style.display = "block";
+  cart = [];
+  saveCart();
+  renderCart();
+ } catch (err) {
+  msgEl.style.color = "#dc2626";
+  msgEl.textContent = "Order failed: " + (err.message || err);
+  waBtn.style.display = "block";
+ } finally {
+  btn.disabled = false;
+  btn.textContent = "Place Order";
+ }
+}
+
+// ==================== TRACK ORDER ====================
+function openTrackModal(){
+ document.getElementById("trackResults").innerHTML = "";
+ document.getElementById("trackModal").style.display = "flex";
+}
+
+function closeTrackModal(){
+ document.getElementById("trackModal").style.display = "none";
+}
+
+async function trackOrders(){
+ const phone = document.getElementById("trackPhone").value.trim();
+ const resBox = document.getElementById("trackResults");
+ const btn = document.getElementById("trackBtn");
+
+ if (!phone) {
+  resBox.innerHTML = `<p style="color:#dc2626">Phone number உள்ளிடவும்.</p>`;
+  return;
+ }
+
+ btn.disabled = true;
+ resBox.innerHTML = "Checking...";
+
+ try {
+  const { data, error } = await db
+   .from("orders")
+   .select("*")
+   .ilike("phone", `%${phone}%`)
+   .order("id", { ascending: false });
+
+  if (error) {
+   resBox.innerHTML = `<p style="color:#dc2626">${escapeHtml(error.message)}</p>`;
+   return;
+  }
+
+  if (!data || data.length === 0) {
+   resBox.innerHTML = `<p style="color:#64748b">இந்த Phone number-ல் எந்த ஆர்டரும் கிடைக்கவில்லை.</p>`;
+   return;
+  }
+
+  resBox.innerHTML = data.map(o => {
+   const itemsList = Array.isArray(o.items)
+    ? o.items.map(i => `${escapeHtml(i.name)} × ${i.qty}`).join(", ")
+    : escapeHtml(String(o.items || ""));
+   const dateStr = o.created_at ? new Date(o.created_at).toLocaleString() : "";
+   return `
+    <div class="track-card">
+     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+      <strong>Order #${escapeHtml(String(o.id))}</strong>
+      <span class="badge">${escapeHtml(o.status || "Pending")}</span>
+     </div>
+     <div><strong>Items:</strong> ${itemsList}</div>
+     <div><strong>Total:</strong> ₹${Number(o.total ?? 0)}</div>
+     ${dateStr ? `<div style="font-size:12px;color:#64748b;margin-top:4px;">${escapeHtml(dateStr)}</div>` : ""}
+    </div>
+   `;
+  }).join("");
+ } catch (err) {
+  resBox.innerHTML = `<p style="color:#dc2626">${escapeHtml(err.message || err)}</p>`;
+ } finally {
+  btn.disabled = false;
+ }
+}
+
+// ==================== ADMIN AUTH ====================
+async function loginAdmin(){
+ const email = document.getElementById("loginEmail").value.trim();
+ const password = document.getElementById("loginPassword").value;
+ const msg = document.getElementById("loginMsg");
+ const btn = document.getElementById("loginBtn");
+
+ if (!email || !password) {
+  msg.style.color = "#dc2626";
+  msg.textContent = "Email & Password உள்ளிடவும்.";
+  return;
+ }
+
+ btn.disabled = true;
+ btn.textContent = "Logging in...";
+ msg.textContent = "";
+
+ try {
+  const { error } = await db.auth.signInWithPassword({ email, password });
+  if (error) {
+   msg.style.color = "#dc2626";
+   msg.textContent = error.message;
+   return;
+  }
+  showView("dashboardView");
+  loadDashboard();
+ } catch (err) {
+  msg.style.color = "#dc2626";
+  msg.textContent = err.message || "Login failed";
+ } finally {
+  btn.disabled = false;
+  btn.textContent = "Login";
+ }
+}
+
+async function logout(){
+ if (db) await db.auth.signOut();
+ backToStore();
+}
+
+// ==================== ADMIN DASHBOARD ====================
+async function loadDashboard(){
+ await Promise.all([loadAdminProducts(), loadAdminOrders()]);
+}
+
+async function loadAdminProducts(){
+ const list = document.getElementById("adminProductList");
+ list.innerHTML = "Loading products...";
+
+ const { data, error } = await db
+  .from("products")
+  .select("*")
+  .order("id", { ascending: false });
+
+ if (error) {
+  list.innerHTML = `<p style="color:#dc2626">${escapeHtml(error.message)}</p>`;
+  return;
+ }
+
+ adminProducts = data || [];
+ document.getElementById("totalProducts").textContent = adminProducts.length;
+ renderAdminProducts();
+}
+
+function renderAdminProducts(){
+ const list = document.getElementById("adminProductList");
+ const q = (document.getElementById("adminProductSearch").value || "").trim().toLowerCase();
+
+ const filtered = adminProducts.filter(p =>
+  `${p.name || ""} ${p.category || ""}`.toLowerCase().includes(q)
+ );
+
+ if (filtered.length === 0) {
+  list.innerHTML = `<p style="color:#64748b">No products found.</p>`;
+  return;
+ }
+
+ list.innerHTML = filtered.map(p => `
+  <div class="item-row">
+   <div class="product-info">
+    <img src="${escapeHtml(getProductImage(p))}" onerror="this.src='${PLACEHOLDER_IMG}'">
+    <div>
+     <h4>${escapeHtml(p.name)}</h4>
+     <p>${escapeHtml(p.category || "General")} | ₹${Number(p.price || 0)} | Stock: ${Number(p.stock ?? 0)}</p>
+    </div>
+   </div>
+   <div class="actions">
+    <button class="btn-edit" onclick="openEditModal('${p.id}')">Edit</button>
+    <button class="btn-delete" onclick="deleteProduct('${p.id}')">Delete</button>
+   </div>
+  </div>
+ `).join("");
+}
+
+function previewNewImage(event){
+ const file = event.target.files[0];
+ const img = document.getElementById("pimagePreview");
+ if (!file) {
+  img.style.display = "none";
+  return;
+ }
+ const reader = new FileReader();
+ reader.onload = e => {
+  img.src = e.target.result;
+  img.style.display = "block";
+ };
+ reader.readAsDataURL(file);
+}
+
+async function addProduct(){
+ const name = document.getElementById("pname").value.trim();
+ const price = Number(document.getElementById("pprice").value);
+ const category = document.getElementById("pcategory").value.trim();
+ const stock = Number(document.getElementById("pstock").value || 0);
+ const description = document.getElementById("pdescription").value.trim();
+ const fileInput = document.getElementById("pimage");
+ const msg = document.getElementById("productMessage");
+ const btn = document.getElementById("saveBtn");
+
+ if (!name || !price) {
+  msg.style.color = "#dc2626";
+  msg.textContent = "Product Name & Price கண்டிப்பாக தேவை.";
+  return;
+ }
+
+ btn.disabled = true;
+ btn.textContent = "Saving...";
+ msg.textContent = "";
+
+ try {
+  let imageUrl = "";
+  const file = fileInput.files[0];
+
+  if (file) {
+   const ext = file.name.split(".").pop();
+   const fileName = `${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
+   const { error: upErr } = await db.storage.from("tpm-products").upload(fileName, file);
+   if (upErr) {
+    msg.style.color = "#d97706";
+    msg.textContent = `Image upload warning: ${upErr.message}. Product image இல்லாமல் சேமிக்கப்படுகிறது...`;
+   } else {
+    const { data: urlData } = db.storage.from("tpm-products").getPublicUrl(fileName);
+    imageUrl = urlData?.publicUrl || "";
+   }
+  }
+
+  const { error } = await db.from("products").insert([{
+   name,
+   price,
+   category,
+   stock,
+   description,
+   image_url: imageUrl
+  }]);
+
+  if (error) {
+   msg.style.color = "#dc2626";
+   msg.textContent = error.message;
+   return;
+  }
+
+  msg.style.color = "#16a34a";
+  msg.textContent = "✅ Product added successfully!";
+  document.getElementById("pname").value = "";
+  document.getElementById("pprice").value = "";
+  document.getElementById("pcategory").value = "";
+  document.getElementById("pstock").value = "";
+  document.getElementById("pdescription").value = "";
+  fileInput.value = "";
+  document.getElementById("pimagePreview").style.display = "none";
+
+  await loadAdminProducts();
+ } catch (err) {
+  msg.style.color = "#dc2626";
+  msg.textContent = err.message || err;
+ } finally {
+  btn.disabled = false;
+  btn.textContent = "Save Product";
+ }
+}
+
+function openEditModal(id){
+ const p = adminProducts.find(item => String(item.id) === String(id));
+ if (!p) return;
+
+ document.getElementById("editId").value = p.id;
+ document.getElementById("editName").value = p.name || "";
+ document.getElementById("editPrice").value = p.price || 0;
+ document.getElementById("editCategory").value = p.category || "";
+ document.getElementById("editStock").value = p.stock ?? 0;
+ document.getElementById("editDescription").value = p.description || "";
+ document.getElementById("editModal").style.display = "flex";
+}
+
+function closeEditModal(){
+ document.getElementById("editModal").style.display = "none";
+}
+
+async function saveEditProduct(){
+ const id = document.getElementById("editId").value;
+ const name = document.getElementById("editName").value.trim();
+ const price = Number(document.getElementById("editPrice").value);
+ const category = document.getElementById("editCategory").value.trim();
+ const stock = Number(document.getElementById("editStock").value || 0);
+ const description = document.getElementById("editDescription").value.trim();
+ const btn = document.getElementById("updateBtn");
+
+ if (!name || !price) {
+  alert("Name and Price are required.");
+  return;
+ }
+
+ btn.disabled = true;
+ try {
+  const { error } = await db
+   .from("products")
+   .update({ name, price, category, stock, description })
+   .eq("id", id);
+
+  if (error) {
+   alert("Update error: " + error.message);
+   return;
+  }
+
+  closeEditModal();
+  await loadAdminProducts();
+ } finally {
+  btn.disabled = false;
+ }
+}
+
+async function deleteProduct(id){
+ if (!confirm("இந்த product-ஐ delete செய்யவா?")) return;
+ const { error } = await db.from("products").delete().eq("id", id);
+ if (error) {
+  alert("Delete error: " + error.message);
+  return;
+ }
+ await loadAdminProducts();
+}
+
+// ==================== ADMIN ORDERS ====================
+async function loadAdminOrders(){
+ const list = document.getElementById("adminOrderList");
+ list.innerHTML = "Loading orders...";
+
+ const { data, error } = await db
+  .from("orders")
+  .select("*")
+  .order("id", { ascending: false });
+
+ if (error) {
+  list.innerHTML = `<p style="color:#dc2626">${escapeHtml(error.message)}</p>`;
+  return;
+ }
+
+ adminOrders = data || [];
+ document.getElementById("totalOrders").textContent = adminOrders.length;
+
+ const revenue = adminOrders
+  .filter(o => o.status !== "Cancelled")
+  .reduce((sum, o) => sum + Number(o.total ?? 0), 0);
+ document.getElementById("totalRevenue").textContent = `₹${revenue}`;
+
+ renderAdminOrders();
+}
+
+function renderAdminOrders(){
+ const list = document.getElementById("adminOrderList");
+ const statusFilter = document.getElementById("orderStatusFilter").value;
+
+ const filtered = adminOrders.filter(o => !statusFilter || o.status === statusFilter);
+ if (filtered.length === 0) {
+  list.innerHTML = `<p style="color:#64748b">No orders found.</p>`;
+  return;
+ }
+
+ list.innerHTML = filtered.map(o => {
+  const itemsHtml = Array.isArray(o.items)
+   ? o.items.map(i => `${escapeHtml(i.name)} × ${i.qty} (₹${Number(i.price) * Number(i.qty)})`).join("<br>")
+   : escapeHtml(String(o.items || ""));
+  const cleanPhone = String(o.phone || "").replace(/\D/g, "");
+  const waPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
+  const waMsg = `Hello ${o.customer_name || ""}, your TPM Store order #${o.id} status is: ${o.status || "Pending"}.`;
+
+  return `
+   <div class="order-card">
+    <div class="order-top">
+     <strong>Order #${escapeHtml(String(o.id))} - ${escapeHtml(o.customer_name || "")}</strong>
+     <select class="status-select" onchange="updateOrderStatus('${o.id}', this.value)">
+      ${["Pending", "Confirmed", "Shipped", "Delivered", "Cancelled"].map(s =>
+       `<option value="${s}" ${o.status === s ? "selected" : ""}>${s}</option>`
+      ).join("")}
+     </select>
+    </div>
+    <div class="order-details">
+     <div><strong>Phone:</strong> ${escapeHtml(o.phone || "")}</div>
+     <div><strong>Address:</strong> ${escapeHtml(o.delivery_address || "")}</div>
+     <div><strong>Items:</strong><br>${itemsHtml}</div>
+     <div><strong>Total:</strong> ₹${Number(o.total ?? 0)}</div>
+    </div>
+    <div class="order-btn-row">
+     ${waPhone ? `<a class="wa-link" target="_blank" href="https://wa.me/${waPhone}?text=${encodeURIComponent(waMsg)}">💬 WhatsApp Customer</a>` : ""}
+     <button class="print-btn" onclick="printOrder('${o.id}')">🖨️ Print Bill</button>
+    </div>
+   </div>
+  `;
+ }).join("");
+}
+
+async function updateOrderStatus(id, status){
+ const { error } = await db.from("orders").update({ status }).eq("id", id);
+ if (error) {
+  alert("Status update error: " + error.message);
+  return;
+ }
+ await loadAdminOrders();
+}
+
+function printOrder(id){
+ const o = adminOrders.find(item => String(item.id) === String(id));
+ if (!o) return;
+ const itemsHtml = Array.isArray(o.items)
+  ? o.items.map(i => `<li>${escapeHtml(i.name)} × ${i.qty} — ₹${Number(i.price) * Number(i.qty)}</li>`).join("")
+  : `<li>${escapeHtml(String(o.items || ""))}</li>`;
+
+ const w = window.open("", "_blank", "width=450,height=600");
+ w.document.write(`
+  <html><head><title>Order #${escapeHtml(String(o.id))}</title></head>
+  <body style="font-family:Arial,sans-serif;padding:20px;">
+   <h2>TPM Store - Order Receipt</h2>
+   <p><strong>Order ID:</strong> #${escapeHtml(String(o.id))}</p>
+   <p><strong>Customer:</strong> ${escapeHtml(o.customer_name || "")}</p>
+   <p><strong>Phone:</strong> ${escapeHtml(o.phone || "")}</p>
+   <p><strong>Address:</strong> ${escapeHtml(o.delivery_address || "")}</p>
+   <p><strong>Status:</strong> ${escapeHtml(o.status || "Pending")}</p>
+   <hr>
+   <ul>${itemsHtml}</ul>
+   <h3>Total: ₹${Number(o.total ?? 0)}</h3>
+   <script>window.print();<\/script>
+  </body></html>
+ `);
+ w.document.close();
+}
+
+// Close modal on outside click
+document.querySelectorAll(".modal").forEach(modal => {
+ modal.addEventListener("click", e => {
+  if (e.target === modal) modal.style.display = "none";
+ });
+});
+
+// ==================== INITIALIZE ====================
+updateCartCount();
+loadProducts();
+</script>
+</body>
+</html>
